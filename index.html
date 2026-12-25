@@ -8,6 +8,10 @@
       body { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; line-height: 1.5; }
     </style>
     <script type="module" src="/src/index.ts"></script>
+    <script type="module">
+      import { ripple } from '/src/index.ts';
+      document.querySelector('#square').pointAnimation = ripple();
+    </script>
   </head>
   <body>
     <!-- Placeholder prose: this page previews the components as they would sit in a post. -->

@@ -15,6 +15,14 @@ The charts have no buttons of their own. Add controls where you want them and na
 in `for`: `<point-controls>` for plotting by hand, `<estimator-controls>` for `<pi-estimator>`.
 The controls don't use shadow DOM, so your page's CSS styles them.
 
+Every chart has a `pointAnimation` property that animates each newly plotted point. `ripple()` is
+included, or supply your own function (see [point-animation.ts](src/animations/point-animation.ts)):
+
+```js
+import { ripple } from './pi-components.js';
+document.querySelector('#square').pointAnimation = ripple({ color: 'teal' });
+```
+
 Coordinates run from (0, 0) at bottom-left to (1, 1) at top-right. Colors can be themed with the CSS
 properties `--plot-outline`, `--plot-point`, `--plot-inside` and `--plot-outside`.
 

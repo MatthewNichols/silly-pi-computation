@@ -1,10 +1,12 @@
+import { ripple } from './animations/ripple.ts';
 import { CirclePlot } from './components/circle-plot.ts';
 import { EstimatorControls } from './components/estimator-controls.ts';
 import { PiEstimator } from './components/pi-estimator.ts';
 import { PointControls } from './components/point-controls.ts';
 import { SquarePlot } from './components/square-plot.ts';
 
-export { CirclePlot, EstimatorControls, PiEstimator, PointControls, SquarePlot };
+export { CirclePlot, EstimatorControls, PiEstimator, PointControls, SquarePlot, ripple };
+export type { AnimationFrame, PointAnimation } from './animations/point-animation.ts';
 
 /**
  * Register custom elements. customElements is a global object

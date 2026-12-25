@@ -1,12 +1,17 @@
+import type { PointAnimation } from '../animations/point-animation.ts';
 import { isInUnitSquare, type Point } from '../geometry.ts';
 
 const styles = `
   :host { display: block; width: 100%; max-width: 30rem; margin: 1.5rem auto 0.75rem; font-family: system-ui, sans-serif; }
+  .stage { position: relative; }
   canvas { display: block; width: 100%; aspect-ratio: 1; cursor: crosshair; }
+  .overlay { position: absolute; inset: 0; pointer-events: none; }
   output { display: block; margin-top: 0.5rem; font-variant-numeric: tabular-nums; }
 `;
 
 const POINT_RADIUS = 2;
+// Keeps large batches fast: only the newest points are animated.
+const MAX_ANIMATIONS = 100;
 
 /**
  * Stage 1: a square canvas that plots points in the unit square.
@@ -16,17 +21,36 @@ const POINT_RADIUS = 2;
 export class SquarePlot extends HTMLElement {
   #points: Point[] = [];
   #canvas = document.createElement('canvas');
+  #overlay = document.createElement('canvas');
   #readout = document.createElement('output');
   #resizeObserver = new ResizeObserver(() => this.#resize());
   #built = false;
   // Pixel width last drawn at. Not canvas.width, which starts at 300 before anything is drawn.
   #drawnSize = 0;
+  #pointAnimation: PointAnimation | undefined;
+  #animating: { point: Point; start: number }[] = [];
+  #animationFrame: number | undefined;
 
   get points(): readonly Point[] {
     return this.#points;
   }
 
+  /**
+   * Animates each newly plotted point. Assigning a different function drops the
+   * animations in progress; assigning undefined turns animation off.
+   */
+  get pointAnimation(): PointAnimation | undefined {
+    return this.#pointAnimation;
+  }
+
+  set pointAnimation(animation: PointAnimation | undefined) {
+    if (animation === this.#pointAnimation) return;
+    this.#stopAnimations();
+    this.#pointAnimation = animation;
+  }
+
   connectedCallback(): void {
+    this.#upgradePointAnimation();
     if (!this.#built) this.#build();
     this.#resizeObserver.observe(this.#canvas);
     this.updateReadout();
@@ -34,6 +58,7 @@ export class SquarePlot extends HTMLElement {
 
   disconnectedCallback(): void {
     this.#resizeObserver.disconnect();
+    this.#stopAnimations();
   }
 
   /** Plots a point. Returns false if it falls outside the unit square. */
@@ -50,6 +75,7 @@ export class SquarePlot extends HTMLElement {
       this.#points.push(point);
       this.pointAdded(point);
       if (ctx) this.#drawPoint(ctx, point);
+      this.#animate(point);
       added++;
     }
     this.updateReadout();
@@ -62,6 +88,7 @@ export class SquarePlot extends HTMLElement {
 
   clear(): void {
     this.#points = [];
+    this.#stopAnimations();
     this.pointsCleared();
     this.#redraw();
     this.updateReadout();
@@ -121,14 +148,66 @@ export class SquarePlot extends HTMLElement {
       this.#canvas.style.cursor = 'default';
     }
 
-    this.attachShadow({ mode: 'open' }).append(style, this.#canvas, this.#readout);
+    this.#overlay.className = 'overlay';
+    this.#overlay.setAttribute('aria-hidden', 'true');
+    const stage = document.createElement('div');
+    stage.className = 'stage';
+    stage.append(this.#canvas, this.#overlay);
+
+    this.attachShadow({ mode: 'open' }).append(style, stage, this.#readout);
     this.#built = true;
+  }
+
+  // A value assigned before the element was defined would otherwise hide the setter.
+  #upgradePointAnimation(): void {
+    if (!Object.hasOwn(this, 'pointAnimation')) return;
+    const animation = this.pointAnimation;
+    delete (this as { pointAnimation?: PointAnimation }).pointAnimation;
+    this.pointAnimation = animation;
+  }
+
+  #animate(point: Point): void {
+    if (!this.#pointAnimation || !this.isConnected) return;
+    this.#animating.push({ point, start: performance.now() });
+    if (this.#animating.length > MAX_ANIMATIONS) this.#animating.shift();
+    this.#animationFrame ??= requestAnimationFrame(this.#animationTick);
+  }
+
+  #animationTick = (now: number): void => {
+    this.#animationFrame = undefined;
+    const animation = this.#pointAnimation;
+    const ctx = this.#overlay.getContext('2d');
+    if (!animation || !ctx) return;
+    const size = this.#overlay.width / devicePixelRatio;
+    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+    ctx.clearRect(0, 0, size, size);
+    this.#animating = this.#animating.filter(({ point, start }) => {
+      ctx.save();
+      const more = animation(ctx, {
+        x: point.x * size,
+        y: (1 - point.y) * size,
+        elapsed: Math.max(0, now - start),
+      });
+      ctx.restore();
+      return more;
+    });
+    if (this.#animating.length > 0) this.#animationFrame = requestAnimationFrame(this.#animationTick);
+  };
+
+  #stopAnimations(): void {
+    if (this.#animationFrame !== undefined) cancelAnimationFrame(this.#animationFrame);
+    this.#animationFrame = undefined;
+    this.#animating = [];
+    const ctx = this.#overlay.getContext('2d');
+    ctx?.resetTransform();
+    ctx?.clearRect(0, 0, this.#overlay.width, this.#overlay.height);
   }
 
   #resize(): void {
     const size = Math.round(this.#canvas.clientWidth * devicePixelRatio);
     if (size === 0 || size === this.#drawnSize) return;
     this.#drawnSize = this.#canvas.width = this.#canvas.height = size;
+    this.#overlay.width = this.#overlay.height = size;
     this.#redraw();
   }
 
