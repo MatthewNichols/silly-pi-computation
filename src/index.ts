@@ -10,11 +10,12 @@ export { CirclePlot, EstimatorControls, PiEstimator, PointControls, SquarePlot }
  * Register custom elements. customElements is a global object
  * that allows you to define new HTML elements.
  */
-customElements.define('point-controls', PointControls);
-customElements.define('estimator-controls', EstimatorControls);
 customElements.define('square-plot', SquarePlot);
 customElements.define('circle-plot', CirclePlot);
 customElements.define('pi-estimator', PiEstimator);
+// Controls go after the charts, so the charts are ready when controls look for them.
+customElements.define('point-controls', PointControls);
+customElements.define('estimator-controls', EstimatorControls);
 
 declare global {
   interface HTMLElementTagNameMap {

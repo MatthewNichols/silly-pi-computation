@@ -1,44 +1,48 @@
 import { createButton } from './button.ts';
+import { ChartControls } from './chart-controls.ts';
+import { PiEstimator } from './pi-estimator.ts';
 
 const BATCH_SIZES = [1, 100, 10_000];
 
-const styles = `
-  :host { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
-`;
+/** Controls for feeding random points into a `<pi-estimator>`. */
+export class EstimatorControls extends ChartControls<PiEstimator> {
+  #runButton = createButton('Run', () => this.chart?.toggle());
+  #root: Node | undefined;
 
-/**
- * Controls for feeding in random points. It does no plotting itself: it dispatches
- * `add-request` (with the number of points as its detail), `toggle-request` and
- * `clear-request`. Set `running` to switch the Run button between Run and Pause.
- */
-export class EstimatorControls extends HTMLElement {
-  #runButton = createButton('Run', () => this.dispatchEvent(new Event('toggle-request')));
-  #built = false;
-
-  get running(): boolean {
-    return this.#runButton.textContent === 'Pause';
+  override connectedCallback(): void {
+    super.connectedCallback();
+    // Listening on the root works even if the chart comes later in the page.
+    this.#root = this.getRootNode();
+    this.#root.addEventListener('running-change', this.#onRunningChange);
+    this.#updateRunButton();
   }
 
-  set running(running: boolean) {
-    this.#runButton.textContent = running ? 'Pause' : 'Run';
+  disconnectedCallback(): void {
+    this.#root?.removeEventListener('running-change', this.#onRunningChange);
   }
 
-  connectedCallback(): void {
-    if (this.#built) return;
-    this.#built = true;
+  protected override isChart(element: Element): element is PiEstimator {
+    return element instanceof PiEstimator;
+  }
 
-    const style = document.createElement('style');
-    style.textContent = styles;
-
-    this.attachShadow({ mode: 'open' }).append(
-      style,
+  protected override createControls(): Node[] {
+    return [
       ...BATCH_SIZES.map((count) =>
-        createButton(`+${count.toLocaleString()}`, () =>
-          this.dispatchEvent(new CustomEvent('add-request', { detail: count })),
-        ),
+        createButton(`+${count.toLocaleString()}`, () => this.chart?.plotRandom(count)),
       ),
       this.#runButton,
-      createButton('Clear', () => this.dispatchEvent(new Event('clear-request'))),
-    );
+      createButton('Clear', () => {
+        this.chart?.stop();
+        this.chart?.clear();
+      }),
+    ];
+  }
+
+  #onRunningChange = (event: Event): void => {
+    if (event.target === this.chart) this.#updateRunButton();
+  };
+
+  #updateRunButton(): void {
+    this.#runButton.textContent = this.chart?.running ? 'Pause' : 'Run';
   }
 }

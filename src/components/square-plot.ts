@@ -1,9 +1,8 @@
 import { isInUnitSquare, type Point } from '../geometry.ts';
 
 const styles = `
-  :host { display: block; width: 100%; max-width: 30rem; margin: 1.5rem auto; font-family: system-ui, sans-serif; }
+  :host { display: block; width: 100%; max-width: 30rem; margin: 1.5rem auto 0.75rem; font-family: system-ui, sans-serif; }
   canvas { display: block; width: 100%; aspect-ratio: 1; cursor: crosshair; }
-  .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.75rem; }
   output { display: block; margin-top: 0.5rem; font-variant-numeric: tabular-nums; }
 `;
 
@@ -90,17 +89,6 @@ export class SquarePlot extends HTMLElement {
     return last ? `${count} · last: (${last.x.toFixed(3)}, ${last.y.toFixed(3)})` : count;
   }
 
-  protected createControls(): Node[] {
-    const controls = document.createElement('point-controls');
-    controls.addEventListener('plot-request', (event) => {
-      const { x, y } = (event as CustomEvent<Point>).detail;
-      this.plot(x, y);
-    });
-    controls.addEventListener('random-request', () => this.plotRandom());
-    controls.addEventListener('clear-request', () => this.clear());
-    return [controls];
-  }
-
   /** Whether clicking the canvas plots a point. */
   protected get clickToPlot(): boolean {
     return true;
@@ -121,10 +109,6 @@ export class SquarePlot extends HTMLElement {
     const style = document.createElement('style');
     style.textContent = styles;
 
-    const controls = document.createElement('div');
-    controls.className = 'controls';
-    controls.append(...this.createControls());
-
     this.#canvas.setAttribute('role', 'img');
     this.#canvas.setAttribute('aria-label', 'Points plotted in a unit square');
     if (this.clickToPlot) {
@@ -137,7 +121,7 @@ export class SquarePlot extends HTMLElement {
       this.#canvas.style.cursor = 'default';
     }
 
-    this.attachShadow({ mode: 'open' }).append(style, this.#canvas, controls, this.#readout);
+    this.attachShadow({ mode: 'open' }).append(style, this.#canvas, this.#readout);
     this.#built = true;
   }
 

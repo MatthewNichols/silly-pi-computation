@@ -1,14 +1,20 @@
 import { estimatePi } from '../geometry.ts';
 import { CirclePlot } from './circle-plot.ts';
-import type { EstimatorControls } from './estimator-controls.ts';
 
 const POINTS_PER_FRAME = 50;
 const RUN_LIMIT = 100_000;
 
-/** Stage 3: feeds in random points and estimates π from them. */
+/**
+ * Stage 3: feeds in random points and estimates π from them.
+ *
+ * Dispatches a bubbling `running-change` event when it starts or stops.
+ */
 export class PiEstimator extends CirclePlot {
   #frame: number | undefined;
-  #controls: EstimatorControls | undefined;
+
+  get running(): boolean {
+    return this.#frame !== undefined;
+  }
 
   override disconnectedCallback(): void {
     this.stop();
@@ -24,13 +30,19 @@ export class PiEstimator extends CirclePlot {
     };
     if (this.points.length >= RUN_LIMIT) return;
     this.#frame = requestAnimationFrame(tick);
-    if (this.#controls) this.#controls.running = true;
+    this.#announceRunning();
   }
 
   stop(): void {
-    if (this.#frame !== undefined) cancelAnimationFrame(this.#frame);
+    if (this.#frame === undefined) return;
+    cancelAnimationFrame(this.#frame);
     this.#frame = undefined;
-    if (this.#controls) this.#controls.running = false;
+    this.#announceRunning();
+  }
+
+  toggle(): void {
+    if (this.running) this.stop();
+    else this.start();
   }
 
   // Hand-picked points would bias the estimate, so only random ones are offered.
@@ -38,25 +50,12 @@ export class PiEstimator extends CirclePlot {
     return false;
   }
 
-  protected override createControls(): Node[] {
-    const controls = document.createElement('estimator-controls');
-    controls.addEventListener('add-request', (event) => {
-      this.plotRandom((event as CustomEvent<number>).detail);
-    });
-    controls.addEventListener('toggle-request', () => {
-      if (this.#frame === undefined) this.start();
-      else this.stop();
-    });
-    controls.addEventListener('clear-request', () => {
-      this.stop();
-      this.clear();
-    });
-    this.#controls = controls;
-    return [controls];
-  }
-
   protected override readoutText(): string {
     const pi = estimatePi(this.insideCount, this.points.length);
     return `${super.readoutText()} · π ≈ ${pi?.toFixed(5) ?? '?'}`;
+  }
+
+  #announceRunning(): void {
+    this.dispatchEvent(new Event('running-change', { bubbles: true }));
   }
 }

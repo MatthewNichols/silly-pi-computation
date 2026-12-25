@@ -1,41 +1,27 @@
-import type { Point } from '../geometry.ts';
 import { createButton } from './button.ts';
+import { ChartControls } from './chart-controls.ts';
+import { SquarePlot } from './square-plot.ts';
 
-const styles = `
-  :host { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
-  input { width: 5rem; }
-`;
+/** Controls for plotting by hand on a `<square-plot>` or `<circle-plot>`. */
+export class PointControls extends ChartControls<SquarePlot> {
+  protected override isChart(element: Element): element is SquarePlot {
+    return element instanceof SquarePlot;
+  }
 
-/**
- * Controls for plotting by hand. It does no plotting itself: it dispatches
- * `plot-request` (with a Point as its detail), `random-request` and `clear-request`.
- */
-export class PointControls extends HTMLElement {
-  #built = false;
-
-  connectedCallback(): void {
-    if (this.#built) return;
-    this.#built = true;
-
-    const style = document.createElement('style');
-    style.textContent = styles;
-
+  protected override createControls(): Node[] {
     const form = document.createElement('form');
     const x = this.#coordinateInput('x');
     const y = this.#coordinateInput('y');
     form.append(x.label, ' ', y.label, ' ', createButton('Plot'));
     form.addEventListener('submit', (event) => {
       event.preventDefault();
-      const detail: Point = { x: x.input.valueAsNumber, y: y.input.valueAsNumber };
-      this.dispatchEvent(new CustomEvent('plot-request', { detail }));
+      this.chart?.plot(x.input.valueAsNumber, y.input.valueAsNumber);
     });
-
-    this.attachShadow({ mode: 'open' }).append(
-      style,
+    return [
       form,
-      createButton('Random point', () => this.dispatchEvent(new Event('random-request'))),
-      createButton('Clear', () => this.dispatchEvent(new Event('clear-request'))),
-    );
+      createButton('Random point', () => this.chart?.plotRandom()),
+      createButton('Clear', () => this.chart?.clear()),
+    ];
   }
 
   #coordinateInput(name: string) {
