@@ -1,7 +1,9 @@
 import { estimatePi } from '../geometry.ts';
 import { CirclePlot } from './circle-plot.ts';
 
-const POINTS_PER_FRAME = 50;
+const DEFAULT_SPEED = 3000;
+// Stops a stalled page from adding a huge batch when it wakes up.
+const MAX_FRAME_MS = 100;
 const RUN_LIMIT = 100_000;
 
 /**
@@ -11,6 +13,16 @@ const RUN_LIMIT = 100_000;
  */
 export class PiEstimator extends CirclePlot {
   #frame: number | undefined;
+  #speed = DEFAULT_SPEED;
+
+  /** How many points per second a run adds. Can be changed while running. */
+  get speed(): number {
+    return this.#speed;
+  }
+
+  set speed(pointsPerSecond: number) {
+    if (pointsPerSecond > 0 && Number.isFinite(pointsPerSecond)) this.#speed = pointsPerSecond;
+  }
 
   get running(): boolean {
     return this.#frame !== undefined;
@@ -23,8 +35,16 @@ export class PiEstimator extends CirclePlot {
 
   start(): void {
     if (this.#frame !== undefined) return;
-    const tick = () => {
-      this.plotRandom(Math.min(POINTS_PER_FRAME, RUN_LIMIT - this.points.length));
+    let last = performance.now();
+    // Starting at one point means even a slow run responds straight away.
+    let owed = 1;
+    const tick = (now: number) => {
+      // Timing by the clock keeps the speed the same on any display refresh rate.
+      owed += (this.#speed * Math.min(Math.max(0, now - last), MAX_FRAME_MS)) / 1000;
+      last = now;
+      const count = Math.min(Math.floor(owed), RUN_LIMIT - this.points.length);
+      owed -= count;
+      if (count > 0) this.plotRandom(count);
       if (this.points.length < RUN_LIMIT) this.#frame = requestAnimationFrame(tick);
       else this.stop();
     };
