@@ -1,0 +1,27 @@
+import { CirclePlot } from './components/circle-plot.ts';
+import { EstimatorControls } from './components/estimator-controls.ts';
+import { PiEstimator } from './components/pi-estimator.ts';
+import { PointControls } from './components/point-controls.ts';
+import { SquarePlot } from './components/square-plot.ts';
+
+export { CirclePlot, EstimatorControls, PiEstimator, PointControls, SquarePlot };
+
+/**
+ * Register custom elements. customElements is a global object
+ * that allows you to define new HTML elements.
+ */
+customElements.define('point-controls', PointControls);
+customElements.define('estimator-controls', EstimatorControls);
+customElements.define('square-plot', SquarePlot);
+customElements.define('circle-plot', CirclePlot);
+customElements.define('pi-estimator', PiEstimator);
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'point-controls': PointControls;
+    'estimator-controls': EstimatorControls;
+    'square-plot': SquarePlot;
+    'circle-plot': CirclePlot;
+    'pi-estimator': PiEstimator;
+  }
+}
