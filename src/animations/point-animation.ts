@@ -1,4 +1,8 @@
+import type { Point } from '../geometry.ts';
+
 export interface AnimationFrame {
+  /** The new point, in unit-square coordinates. */
+  point: Point;
   /** Center of the new point, in the canvas's CSS pixels. */
   x: number;
   y: number;

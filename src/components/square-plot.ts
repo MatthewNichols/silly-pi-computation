@@ -184,6 +184,7 @@ export class SquarePlot extends HTMLElement {
     this.#animating = this.#animating.filter(({ point, start }) => {
       ctx.save();
       const more = animation(ctx, {
+        point,
         x: point.x * size,
         y: (1 - point.y) * size,
         elapsed: Math.max(0, now - start),

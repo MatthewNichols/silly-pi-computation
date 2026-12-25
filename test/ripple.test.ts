@@ -12,10 +12,13 @@ test('ripple grows and fades, then finishes', () => {
       radius = r;
     },
   } as unknown as CanvasRenderingContext2D;
-  const draw = ripple({ radius: 40, duration: 800 });
+  const color = ({ x }: { x: number }) => (x < 0.5 ? 'teal' : 'pink');
+  const draw = ripple({ color, radius: 40, duration: 800 });
+  const point = { x: 0.9, y: 0.5 };
 
-  assert.equal(draw(ctx, { x: 0, y: 0, elapsed: 200 }), true);
+  assert.equal(draw(ctx, { point, x: 0, y: 0, elapsed: 200 }), true);
   assert.equal(radius, 10);
   assert.equal(ctx.globalAlpha, 0.75);
-  assert.equal(draw(ctx, { x: 0, y: 0, elapsed: 800 }), false);
+  assert.equal(ctx.strokeStyle, 'pink');
+  assert.equal(draw(ctx, { point, x: 0, y: 0, elapsed: 800 }), false);
 });

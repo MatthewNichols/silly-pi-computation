@@ -9,8 +9,11 @@
     </style>
     <script type="module" src="/src/index.ts"></script>
     <script type="module">
-      import { ripple } from '/src/index.ts';
+      import { isInInscribedCircle, ripple } from '/src/index.ts';
       document.querySelector('#square').pointAnimation = ripple();
+      document.querySelector('#circle').pointAnimation = ripple({
+        color: (point) => (isInInscribedCircle(point) ? '#0d9488' : '#db2777'),
+      });
     </script>
   </head>
   <body>

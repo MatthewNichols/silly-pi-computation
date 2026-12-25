@@ -4,8 +4,9 @@ import { EstimatorControls } from './components/estimator-controls.ts';
 import { PiEstimator } from './components/pi-estimator.ts';
 import { PointControls } from './components/point-controls.ts';
 import { SquarePlot } from './components/square-plot.ts';
+import { isInInscribedCircle } from './geometry.ts';
 
-export { CirclePlot, EstimatorControls, PiEstimator, PointControls, SquarePlot, ripple };
+export { CirclePlot, EstimatorControls, PiEstimator, PointControls, SquarePlot, isInInscribedCircle, ripple };
 export type { AnimationFrame, PointAnimation } from './animations/point-animation.ts';
 
 /**
