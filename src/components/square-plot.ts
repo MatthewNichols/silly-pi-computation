@@ -7,6 +7,7 @@ const styles = `
   canvas { display: block; width: 100%; aspect-ratio: 1; cursor: crosshair; }
   .overlay { position: absolute; inset: 0; pointer-events: none; }
   output { display: block; margin-top: 0.5rem; font-variant-numeric: tabular-nums; }
+  .pi { font-family: 'Times New Roman', 'Liberation Serif', serif; font-size: calc(1em + 2pt); }
 `;
 
 const POINT_RADIUS = 2;
@@ -129,7 +130,18 @@ export class SquarePlot extends HTMLElement {
   }
 
   protected updateReadout(): void {
-    this.#readout.textContent = this.readoutText();
+    // π looks much like an n in some fonts, so it gets its own styled element.
+    const parts = this.readoutText().split('π');
+    this.#readout.replaceChildren(
+      ...parts.flatMap((text, i) => (i === 0 ? [text] : [this.#piSymbol(), text])),
+    );
+  }
+
+  #piSymbol(): HTMLSpanElement {
+    const symbol = document.createElement('span');
+    symbol.className = 'pi';
+    symbol.textContent = 'π';
+    return symbol;
   }
 
   #build(): void {
