@@ -11,9 +11,11 @@
     <script type="module">
       import { isInInscribedCircle, ripple } from '/src/index.ts';
       document.querySelector('#square').pointAnimation = ripple();
-      document.querySelector('#circle').pointAnimation = ripple({
+      const insideOutside = ripple({
         color: (point) => (isInInscribedCircle(point) ? '#0d9488' : '#db2777'),
       });
+      document.querySelector('#circle').pointAnimation = insideOutside;
+      document.querySelector('#estimator').pointAnimation = insideOutside;
     </script>
   </head>
   <body>
