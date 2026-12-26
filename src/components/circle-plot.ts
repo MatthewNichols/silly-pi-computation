@@ -19,15 +19,20 @@ export class CirclePlot extends SquarePlot {
 
   protected override drawBackground(ctx: CanvasRenderingContext2D, size: number): void {
     super.drawBackground(ctx, size);
+    const { stroke, strokeWidth } = getComputedStyle(ctx.canvas as HTMLCanvasElement);
+    const width = parseFloat(strokeWidth);
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = width;
     ctx.beginPath();
-    ctx.arc(size / 2, size / 2, size / 2 - 0.5, 0, 2 * Math.PI);
+    // Inset by half the line width, so the whole line stays inside the square.
+    ctx.arc(size / 2, size / 2, (size - width) / 2, 0, 2 * Math.PI);
     ctx.stroke();
   }
 
   protected override pointColor(point: Point): string {
     return isInInscribedCircle(point)
-      ? this.color('--plot-inside', '#2563eb')
-      : this.color('--plot-outside', '#ea580c');
+      ? this.color('--plot-inside-color', '#2563eb')
+      : this.color('--plot-outside-color', '#ea580c');
   }
 
   protected override readoutText(): string {

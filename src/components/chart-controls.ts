@@ -21,7 +21,7 @@ export abstract class ChartControls<Chart extends HTMLElement> extends HTMLEleme
     style.textContent = `
       :where(${this.localName}) {
         display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;
-        max-width: 30rem; margin: 0 auto 1.5rem; font-family: system-ui, sans-serif;
+        max-width: 40rem; margin: 0 auto 1.5rem; font-family: system-ui, sans-serif;
       }
       :where(${this.localName}) input { width: 5rem; }
     `;

@@ -23,8 +23,24 @@ import { ripple } from './pi-components.js';
 document.querySelector('#square').pointAnimation = ripple({ color: 'teal' });
 ```
 
-Coordinates run from (0, 0) at bottom-left to (1, 1) at top-right. Colors can be themed with the CSS
-properties `--plot-outline`, `--plot-point`, `--plot-inside` and `--plot-outside`.
+Coordinates run from (0, 0) at bottom-left to (1, 1) at top-right.
+
+## Theming
+
+Set these CSS properties on a chart, or on any element around it:
+
+| Property | Sets | Default |
+| --- | --- | --- |
+| `--plot-outline-color` | Color of the square's edge and the circle | `#888` |
+| `--plot-outline-width` | Width of the square's edge and the circle | `1px` |
+| `--plot-circle-color` | Color of the circle only | `--plot-outline-color` |
+| `--plot-circle-width` | Width of the circle only | `--plot-outline-width` |
+| `--plot-point-color` | Points on `<square-plot>` | `#2563eb` |
+| `--plot-inside-color` | Points inside the circle | `#2563eb` |
+| `--plot-outside-color` | Points outside the circle | `#ea580c` |
+
+Widths need a unit, such as `2px`. The square's edge updates as soon as a property changes; the
+circle and points pick up the change when the chart is next redrawn, for example by `clear()`.
 
 ## Development
 

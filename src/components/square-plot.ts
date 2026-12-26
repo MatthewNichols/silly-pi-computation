@@ -2,10 +2,20 @@ import type { PointAnimation } from '../animations/point-animation.ts';
 import { isInUnitSquare, type Point } from '../geometry.ts';
 
 const styles = `
-  :host { display: block; width: 100%; max-width: 30rem; margin: 1.5rem auto 0.75rem; font-family: system-ui, sans-serif; }
+  :host { display: block; width: 100%; max-width: 40rem; margin: 1.5rem auto 0.75rem; font-family: system-ui, sans-serif; }
   .stage { position: relative; }
-  canvas { display: block; width: 100%; aspect-ratio: 1; cursor: crosshair; }
-  .overlay { position: absolute; inset: 0; pointer-events: none; }
+  canvas {
+    display: block; width: 100%; aspect-ratio: 1; cursor: crosshair;
+    /* For the circle of later stages. CSS works out the values and the canvas code reads them back. */
+    stroke: var(--plot-circle-color, var(--plot-outline-color, #888));
+    stroke-width: var(--plot-circle-width, var(--plot-outline-width, 1px));
+  }
+  .overlay {
+    position: absolute; inset: 0; pointer-events: none;
+    /* The square's edge. CSS keeps it on whole screen pixels, unlike a line painted on the canvas. */
+    outline: var(--plot-outline-width, 1px) solid var(--plot-outline-color, #888);
+    outline-offset: calc(-1 * var(--plot-outline-width, 1px));
+  }
   output { display: block; margin-top: 0.5rem; font-variant-numeric: tabular-nums; }
   .pi { font-family: 'Times New Roman', 'Liberation Serif', serif; font-size: calc(1em + 2pt); }
 `;
@@ -101,14 +111,11 @@ export class SquarePlot extends HTMLElement {
 
   protected pointsCleared(): void {}
 
-  protected drawBackground(ctx: CanvasRenderingContext2D, size: number): void {
-    ctx.strokeStyle = this.color('--plot-outline', '#888');
-    ctx.lineWidth = 1;
-    ctx.strokeRect(0.5, 0.5, size - 1, size - 1);
-  }
+  /** Draws whatever sits behind the points. A plain square has nothing. */
+  protected drawBackground(_ctx: CanvasRenderingContext2D, _size: number): void {}
 
   protected pointColor(_point: Point): string {
-    return this.color('--plot-point', '#2563eb');
+    return this.color('--plot-point-color', '#2563eb');
   }
 
   protected readoutText(): string {
