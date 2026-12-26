@@ -40,6 +40,56 @@ body {
 
 estimator-controls {
   display: flex;
-  gap: 1rem;
+  gap: 0.5rem;
   margin-top: 3rem;
+}
+
+:is(point-controls, estimator-controls) button {
+  /* Wide enough that Run and Pause don't shift their neighbors. */
+  min-width: 4.25rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #00000030;
+  border-radius: 6px;
+  background: #f6f7f9;
+  color: #222;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+:is(point-controls, estimator-controls) button:hover {
+  background: #e9ebef;
+  border-color: #00000050;
+}
+
+:is(point-controls, estimator-controls) button:active {
+  background: #dde0e6;
+}
+
+:is(point-controls, estimator-controls) button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+point-controls input[type='number'] {
+  padding: 0.35rem 0.5rem;
+  border: 1px solid #00000030;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+point-controls input[type='number']:hover {
+  border-color: #00000050;
+}
+
+point-controls input[type='number']:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* The sliders, matched to the focus rings. */
+input[type='range'] {
+  accent-color: #2563eb;
+  cursor: pointer;
 }
