@@ -44,3 +44,25 @@ export class Convergence {
     this.#next = n * SPACING;
   }
 }
+
+// About as many samples as the graph can show.
+const WINDOW_SAMPLES = 2000;
+
+/**
+ * The estimate from the `from`th point onwards, for a zoomed view. It is worked
+ * out from the points themselves, so it has more detail than the thinned history.
+ */
+export function samplesFrom(points: readonly Point[], from: number): Sample[] {
+  const spacing = (points.length / from) ** (1 / WINDOW_SAMPLES);
+  const samples: Sample[] = [];
+  let inside = 0;
+  let next = from;
+  points.forEach((point, i) => {
+    if (isInInscribedCircle(point)) inside++;
+    const n = i + 1;
+    if (n < from || (n < next && n < points.length)) return;
+    samples.push({ n, pi: estimatePi(inside, n)! });
+    next = n * spacing;
+  });
+  return samples;
+}

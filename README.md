@@ -34,6 +34,10 @@ Add `<pi-graph for="...">` to graph how the estimate settles, with the number of
 logarithmic scale. Its vertical axis runs from 2 to 4; the `floor` attribute changes the bottom, and
 the line leaves the graph when the estimate is below it.
 
+A slider under the graph sets the number of points it starts at, to zoom in on the later part of a
+run. While zoomed, the vertical axis fits what is in view. The `from` attribute sets the start too,
+and `no-slider` hides the slider.
+
 The charts have no buttons of their own. Add controls where you want them and name the chart's `id`
 in `for`: `<point-controls>` for plotting by hand, `<estimator-controls>` for `<pi-estimator>`.
 The controls don't use shadow DOM, so your page's CSS styles them.
