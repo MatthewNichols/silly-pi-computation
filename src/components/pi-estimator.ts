@@ -1,4 +1,5 @@
-import { estimatePi } from '../geometry.ts';
+import { estimatePi, type Point } from '../geometry.ts';
+import { randomSource, type PointSource } from '../point-source.ts';
 import { CirclePlot } from './circle-plot.ts';
 
 const DEFAULT_SPEED = 3000;
@@ -7,13 +8,42 @@ const MAX_FRAME_MS = 100;
 const RUN_LIMIT = 100_000;
 
 /**
- * Stage 3: feeds in random points and estimates π from them.
+ * Stage 3: feeds in points from a source, random by default, and estimates π
+ * from them.
  *
  * Dispatches a bubbling `running-change` event when it starts or stops.
  */
 export class PiEstimator extends CirclePlot {
   #frame: number | undefined;
   #speed = DEFAULT_SPEED;
+  #source: PointSource = randomSource;
+
+  /** Where `feed()` and a run get their points. Changing it clears the chart. */
+  get source(): PointSource {
+    return this.#source;
+  }
+
+  set source(source: PointSource) {
+    this.stop();
+    this.#source = source;
+    this.clear();
+  }
+
+  /** Plots up to `count` points from the source. Returns how many it had. */
+  feed(count = 1): number {
+    const points: Point[] = [];
+    while (points.length < count) {
+      const point = this.#source.next();
+      if (!point) break;
+      points.push(point);
+    }
+    return this.plotAll(points);
+  }
+
+  protected override pointsCleared(): void {
+    super.pointsCleared();
+    this.#source.rewind();
+  }
 
   /** How many points per second a run adds. Can be changed while running. */
   get speed(): number {
@@ -49,8 +79,8 @@ export class PiEstimator extends CirclePlot {
       last = now;
       const count = Math.min(Math.floor(owed), RUN_LIMIT - this.points.length);
       owed -= count;
-      if (count > 0) this.plotRandom(count);
-      if (this.points.length < RUN_LIMIT) this.#frame = requestAnimationFrame(tick);
+      const ranOut = count > 0 && this.feed(count) < count;
+      if (!ranOut && this.points.length < RUN_LIMIT) this.#frame = requestAnimationFrame(tick);
       else this.stop();
     };
     if (this.points.length >= RUN_LIMIT) return;

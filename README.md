@@ -9,7 +9,7 @@ Each component extends the one before it, so a post can introduce them one at a 
 | --- | --- |
 | `<square-plot>` | A unit square. Plot points by clicking, typing coordinates, or calling `plot(x, y)`. |
 | `<circle-plot>` | The inscribed circle, with inside and outside points colored differently. |
-| `<pi-estimator>` | A stream of random points and a running estimate of π. |
+| `<pi-estimator>` | A stream of points, random by default, and a running estimate of π. |
 
 A chart shows only the plot. Add `<plot-readout for="...">` to show its point counts (and π for the
 estimator). To use the numbers yourself, listen for the chart's bubbling `points-change` event and
@@ -41,6 +41,12 @@ and `no-slider` hides the slider.
 The charts have no buttons of their own. Add controls where you want them and name the chart's `id`
 in `for`: `<point-controls>` for plotting by hand, `<estimator-controls>` for `<pi-estimator>`.
 The controls don't use shadow DOM, so your page's CSS styles them.
+
+Add `<source-picker for="...">` to let readers feed the estimator from a CSV file instead. The first
+row must name the columns, and two of them are read as x and y. The range of values is guessed and
+can be corrected; whole numbers, such as dice rolls, are each placed in the middle of an equal slice.
+The file is read in the browser and not uploaded. For another kind of source, set the estimator's
+`source` property to an object with `next()` and `rewind()` (see [point-source.ts](src/point-source.ts)).
 
 Every chart has a `pointAnimation` property that animates each newly plotted point. `ripple()` is
 included, or supply your own function (see [point-animation.ts](src/animations/point-animation.ts)):

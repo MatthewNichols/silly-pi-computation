@@ -8,7 +8,7 @@ function formatSpeed(pointsPerSecond: number): string {
   return `${pointsPerSecond.toLocaleString()}/s`;
 }
 
-/** Controls for feeding random points into a `<pi-estimator>`. */
+/** Controls for feeding points into a `<pi-estimator>`. */
 export class EstimatorControls extends ChartControls<PiEstimator> {
   #runButton = createButton('Run', () => this.chart?.toggle());
   protected override readonly watchedEvent = 'running-change';
@@ -23,7 +23,7 @@ export class EstimatorControls extends ChartControls<PiEstimator> {
   protected override createControls(): Node[] {
     return [
       ...BATCH_SIZES.map((count) =>
-        createButton(`+${count.toLocaleString()}`, () => this.chart?.plotRandom(count)),
+        createButton(`+${count.toLocaleString()}`, () => this.chart?.feed(count)),
       ),
       this.#runButton,
       this.#createSpeedSlider(),
