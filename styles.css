@@ -37,3 +37,9 @@ body {
   border-radius: 8px; 
   box-shadow: 0 4px 16px #00000030; 
 }
+
+estimator-controls {
+  display: flex;
+  gap: 1rem;
+  margin-top: 3rem;
+}

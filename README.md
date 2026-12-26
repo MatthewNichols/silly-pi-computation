@@ -30,6 +30,10 @@ property of the chart. Placeholders in attributes are not replaced.
 | `{{insideCount}}`, `{{outsideCount}}` | `<circle-plot>`, `<pi-estimator>` |
 | `{{pi}}` | `<pi-estimator>` |
 
+Add `<pi-graph for="...">` to graph how the estimate settles, with the number of points on a
+logarithmic scale. Its vertical axis runs from 2 to 4; the `floor` attribute changes the bottom, and
+the line leaves the graph when the estimate is below it.
+
 The charts have no buttons of their own. Add controls where you want them and name the chart's `id`
 in `for`: `<point-controls>` for plotting by hand, `<estimator-controls>` for `<pi-estimator>`.
 The controls don't use shadow DOM, so your page's CSS styles them.
@@ -57,6 +61,16 @@ Set these CSS properties on a chart, or on any element around it:
 | `--plot-point-color` | Points on `<square-plot>` | `#2563eb` |
 | `--plot-inside-color` | Points inside the circle | `#2563eb` |
 | `--plot-outside-color` | Points outside the circle | `#ea580c` |
+
+On `<pi-graph>`, or any element around it:
+
+| Property | Sets | Default |
+| --- | --- | --- |
+| `--graph-line-color` | The estimate | `#2563eb` |
+| `--graph-line-width` | Width of the estimate | `2px` |
+| `--graph-pi-color` | The line at π and its label | `#db2777` |
+| `--graph-pi-width` | Width of the line at π | `1px` |
+| `--graph-grid-color` | Grid lines | `#8884` |
 
 Widths need a unit, such as `2px`. The square's edge updates as soon as a property changes; the
 circle and points pick up the change when the chart is next redrawn, for example by `clear()`.
