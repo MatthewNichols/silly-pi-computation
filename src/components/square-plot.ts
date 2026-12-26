@@ -2,7 +2,7 @@ import type { PointAnimation } from '../animations/point-animation.ts';
 import { isInUnitSquare, type Point } from '../geometry.ts';
 
 const styles = `
-  :host { display: block; width: 100%; max-width: 40rem; margin: 1.5rem auto 0.75rem; font-family: system-ui, sans-serif; }
+  :host { display: block; width: 100%; max-width: 40rem; margin: 1.5rem auto 0.5rem; font-family: system-ui, sans-serif; }
   .stage { position: relative; }
   canvas {
     display: block; width: 100%; aspect-ratio: 1; cursor: crosshair;
@@ -16,8 +16,6 @@ const styles = `
     outline: var(--plot-outline-width, 1px) solid var(--plot-outline-color, #888);
     outline-offset: calc(-1 * var(--plot-outline-width, 1px));
   }
-  output { display: block; margin-top: 0.5rem; font-variant-numeric: tabular-nums; }
-  .pi { font-family: 'Times New Roman', 'Liberation Serif', serif; font-size: calc(1em + 2pt); }
 `;
 
 const POINT_RADIUS = 2;
@@ -27,13 +25,14 @@ const MAX_ANIMATIONS = 100;
 /**
  * Stage 1: a square canvas that plots points in the unit square.
  *
- * Later stages extend this class and override the protected methods.
+ * Later stages extend this class and override its extension points.
+ *
+ * Dispatches a bubbling `points-change` event when points are added or cleared.
  */
 export class SquarePlot extends HTMLElement {
   #points: Point[] = [];
   #canvas = document.createElement('canvas');
   #overlay = document.createElement('canvas');
-  #readout = document.createElement('output');
   #resizeObserver = new ResizeObserver(() => this.#resize());
   #built = false;
   // Pixel width last drawn at. Not canvas.width, which starts at 300 before anything is drawn.
@@ -60,11 +59,17 @@ export class SquarePlot extends HTMLElement {
     this.#pointAnimation = animation;
   }
 
+  /** A one-line description of what has been plotted. */
+  get summary(): string {
+    const last = this.#points.at(-1);
+    const count = `Points: ${this.#points.length.toLocaleString()}`;
+    return last ? `${count} · last: (${last.x.toFixed(3)}, ${last.y.toFixed(3)})` : count;
+  }
+
   connectedCallback(): void {
     this.#upgradePointAnimation();
     if (!this.#built) this.#build();
     this.#resizeObserver.observe(this.#canvas);
-    this.updateReadout();
   }
 
   disconnectedCallback(): void {
@@ -89,7 +94,7 @@ export class SquarePlot extends HTMLElement {
       this.#animate(point);
       added++;
     }
-    this.updateReadout();
+    if (added > 0) this.#announceChange();
     return added;
   }
 
@@ -102,7 +107,7 @@ export class SquarePlot extends HTMLElement {
     this.#stopAnimations();
     this.pointsCleared();
     this.#redraw();
-    this.updateReadout();
+    this.#announceChange();
   }
 
   // --- Extension points for later stages ---
@@ -118,12 +123,6 @@ export class SquarePlot extends HTMLElement {
     return this.color('--plot-point-color', '#2563eb');
   }
 
-  protected readoutText(): string {
-    const last = this.#points.at(-1);
-    const count = `Points: ${this.#points.length.toLocaleString()}`;
-    return last ? `${count} · last: (${last.x.toFixed(3)}, ${last.y.toFixed(3)})` : count;
-  }
-
   /** Whether clicking the canvas plots a point. */
   protected get clickToPlot(): boolean {
     return true;
@@ -136,19 +135,8 @@ export class SquarePlot extends HTMLElement {
     return getComputedStyle(this).getPropertyValue(property).trim() || fallback;
   }
 
-  protected updateReadout(): void {
-    // π looks much like an n in some fonts, so it gets its own styled element.
-    const parts = this.readoutText().split('π');
-    this.#readout.replaceChildren(
-      ...parts.flatMap((text, i) => (i === 0 ? [text] : [this.#piSymbol(), text])),
-    );
-  }
-
-  #piSymbol(): HTMLSpanElement {
-    const symbol = document.createElement('span');
-    symbol.className = 'pi';
-    symbol.textContent = 'π';
-    return symbol;
+  #announceChange(): void {
+    this.dispatchEvent(new Event('points-change', { bubbles: true }));
   }
 
   #build(): void {
@@ -173,7 +161,7 @@ export class SquarePlot extends HTMLElement {
     stage.className = 'stage';
     stage.append(this.#canvas, this.#overlay);
 
-    this.attachShadow({ mode: 'open' }).append(style, stage, this.#readout);
+    this.attachShadow({ mode: 'open' }).append(style, stage);
     this.#built = true;
   }
 

@@ -70,9 +70,9 @@ export class PiEstimator extends CirclePlot {
     return false;
   }
 
-  protected override readoutText(): string {
+  override get summary(): string {
     const pi = estimatePi(this.insideCount, this.points.length);
-    return `${super.readoutText()} · π ≈ ${pi?.toFixed(5) ?? '?'}`;
+    return `${super.summary} · π ≈ ${pi?.toFixed(5) ?? '?'}`;
   }
 
   #announceRunning(): void {

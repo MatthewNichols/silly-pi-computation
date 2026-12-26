@@ -2,11 +2,12 @@ import { ripple } from './animations/ripple.ts';
 import { CirclePlot } from './components/circle-plot.ts';
 import { EstimatorControls } from './components/estimator-controls.ts';
 import { PiEstimator } from './components/pi-estimator.ts';
+import { PlotReadout } from './components/plot-readout.ts';
 import { PointControls } from './components/point-controls.ts';
 import { SquarePlot } from './components/square-plot.ts';
 import { isInInscribedCircle } from './geometry.ts';
 
-export { CirclePlot, EstimatorControls, PiEstimator, PointControls, SquarePlot, isInInscribedCircle, ripple };
+export { CirclePlot, EstimatorControls, PiEstimator, PlotReadout, PointControls, SquarePlot, isInInscribedCircle, ripple };
 export type { AnimationFrame, PointAnimation } from './animations/point-animation.ts';
 
 /**
@@ -16,12 +17,14 @@ export type { AnimationFrame, PointAnimation } from './animations/point-animatio
 customElements.define('square-plot', SquarePlot);
 customElements.define('circle-plot', CirclePlot);
 customElements.define('pi-estimator', PiEstimator);
-// Controls go after the charts, so the charts are ready when controls look for them.
+// Companions go after the charts, so the charts are ready when they look for them.
+customElements.define('plot-readout', PlotReadout);
 customElements.define('point-controls', PointControls);
 customElements.define('estimator-controls', EstimatorControls);
 
 declare global {
   interface HTMLElementTagNameMap {
+    'plot-readout': PlotReadout;
     'point-controls': PointControls;
     'estimator-controls': EstimatorControls;
     'square-plot': SquarePlot;

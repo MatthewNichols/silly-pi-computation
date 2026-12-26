@@ -11,23 +11,10 @@ function formatSpeed(pointsPerSecond: number): string {
 /** Controls for feeding random points into a `<pi-estimator>`. */
 export class EstimatorControls extends ChartControls<PiEstimator> {
   #runButton = createButton('Run', () => this.chart?.toggle());
-  #root: Node | undefined;
+  protected override readonly watchedEvent = 'running-change';
   // The slider holds the base-10 logarithm of the speed, so slow speeds get as much room as fast ones.
   #slider = document.createElement('input');
   #speedText = document.createElement('output');
-
-  override connectedCallback(): void {
-    super.connectedCallback();
-    // Listening on the root works even if the chart comes later in the page.
-    this.#root = this.getRootNode();
-    this.#root.addEventListener('running-change', this.#onRunningChange);
-    this.#updateRunButton();
-    this.#showSpeed();
-  }
-
-  disconnectedCallback(): void {
-    this.#root?.removeEventListener('running-change', this.#onRunningChange);
-  }
 
   protected override isChart(element: Element): element is PiEstimator {
     return element instanceof PiEstimator;
@@ -45,6 +32,11 @@ export class EstimatorControls extends ChartControls<PiEstimator> {
         this.chart?.clear();
       }),
     ];
+  }
+
+  protected override chartChanged(): void {
+    this.#updateRunButton();
+    this.#showSpeed();
   }
 
   #createSpeedSlider(): HTMLLabelElement {
@@ -70,10 +62,6 @@ export class EstimatorControls extends ChartControls<PiEstimator> {
     this.#slider.value = String(Math.log10(speed));
     this.#speedText.textContent = formatSpeed(speed);
   }
-
-  #onRunningChange = (event: Event): void => {
-    if (event.target === this.chart) this.#updateRunButton();
-  };
 
   #updateRunButton(): void {
     this.#runButton.textContent = this.chart?.running ? 'Pause' : 'Run';

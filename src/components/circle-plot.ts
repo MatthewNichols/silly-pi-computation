@@ -35,7 +35,7 @@ export class CirclePlot extends SquarePlot {
       : this.color('--plot-outside-color', '#ea580c');
   }
 
-  protected override readoutText(): string {
+  override get summary(): string {
     const total = this.points.length;
     return `Points: ${total.toLocaleString()} · inside: ${this.#inside.toLocaleString()} · outside: ${(total - this.#inside).toLocaleString()}`;
   }

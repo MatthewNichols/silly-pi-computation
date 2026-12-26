@@ -11,6 +11,10 @@ Each component extends the one before it, so a post can introduce them one at a 
 | `<circle-plot>` | The inscribed circle, with inside and outside points colored differently. |
 | `<pi-estimator>` | A stream of random points and a running estimate of π. |
 
+A chart shows only the plot. Add `<plot-readout for="...">` to show its point counts (and π for the
+estimator). To use the numbers yourself, listen for the chart's bubbling `points-change` event and
+read `points`, `insideCount` or `summary`.
+
 The charts have no buttons of their own. Add controls where you want them and name the chart's `id`
 in `for`: `<point-controls>` for plotting by hand, `<estimator-controls>` for `<pi-estimator>`.
 The controls don't use shadow DOM, so your page's CSS styles them.
@@ -56,5 +60,6 @@ To embed in a blog post, include the built script and use the elements:
 ```html
 <script type="module" src="pi-components.js"></script>
 <square-plot id="square"></square-plot>
+<plot-readout for="square"></plot-readout>
 <point-controls for="square"></point-controls>
 ```

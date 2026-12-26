@@ -1,21 +1,8 @@
-/**
- * Base class for controls that drive a chart elsewhere on the page, named by the
- * `for` attribute. Renders without shadow DOM, so the page's CSS applies.
- */
-export abstract class ChartControls<Chart extends HTMLElement> extends HTMLElement {
-  #built = false;
+import { ChartCompanion } from './chart-companion.ts';
 
-  /** The chart these controls drive, if `for` names one. */
-  get chart(): Chart | undefined {
-    const root = this.getRootNode() as Document | ShadowRoot;
-    const element = root.getElementById(this.getAttribute('for') ?? '');
-    return element && this.isChart(element) ? element : undefined;
-  }
-
-  connectedCallback(): void {
-    if (this.#built) return;
-    this.#built = true;
-
+/** Base class for controls that drive a chart. */
+export abstract class ChartControls<Chart extends HTMLElement> extends ChartCompanion<Chart> {
+  protected override build(): void {
     const style = document.createElement('style');
     // :where() has no specificity, so any rule on the host page wins over these.
     style.textContent = `
@@ -27,8 +14,6 @@ export abstract class ChartControls<Chart extends HTMLElement> extends HTMLEleme
     `;
     this.append(style, ...this.createControls());
   }
-
-  protected abstract isChart(element: Element): element is Chart;
 
   protected abstract createControls(): Node[];
 }
