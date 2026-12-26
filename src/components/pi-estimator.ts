@@ -24,6 +24,11 @@ export class PiEstimator extends CirclePlot {
     if (pointsPerSecond > 0 && Number.isFinite(pointsPerSecond)) this.#speed = pointsPerSecond;
   }
 
+  /** The current estimate, or undefined before any points. */
+  get pi(): number | undefined {
+    return estimatePi(this.insideCount, this.points.length);
+  }
+
   get running(): boolean {
     return this.#frame !== undefined;
   }
@@ -71,8 +76,7 @@ export class PiEstimator extends CirclePlot {
   }
 
   override get summary(): string {
-    const pi = estimatePi(this.insideCount, this.points.length);
-    return `${super.summary} · π ≈ ${pi?.toFixed(5) ?? '?'}`;
+    return `${super.summary} · π ≈ ${this.pi?.toFixed(5) ?? '?'}`;
   }
 
   #announceRunning(): void {

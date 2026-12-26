@@ -15,6 +15,21 @@ A chart shows only the plot. Add `<plot-readout for="...">` to show its point co
 estimator). To use the numbers yourself, listen for the chart's bubbling `points-change` event and
 read `points`, `insideCount` or `summary`.
 
+To change what a readout says, give it a `<template>`. `{{name}}` in its text is replaced with that
+property of the chart. Placeholders in attributes are not replaced.
+
+```html
+<plot-readout for="estimator">
+  <template>After {{points.length}} points, π ≈ {{pi:3}}</template>
+</plot-readout>
+```
+
+| Placeholder | Available on |
+| --- | --- |
+| `{{points.length}}`, `{{lastPoint.x}}`, `{{lastPoint.y}}`, `{{summary}}` | all charts |
+| `{{insideCount}}`, `{{outsideCount}}` | `<circle-plot>`, `<pi-estimator>` |
+| `{{pi}}` | `<pi-estimator>` |
+
 The charts have no buttons of their own. Add controls where you want them and name the chart's `id`
 in `for`: `<point-controls>` for plotting by hand, `<estimator-controls>` for `<pi-estimator>`.
 The controls don't use shadow DOM, so your page's CSS styles them.

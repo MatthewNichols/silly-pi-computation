@@ -39,7 +39,12 @@
     <h2>3. Feed in random numbers</h2>
     <p>The circle covers <span class="pi">π</span>/4 of the square, so <span class="pi">π</span> is about four times the fraction of points inside.</p>
     <pi-estimator id="estimator"></pi-estimator>
-    <plot-readout for="estimator"></plot-readout>
+    <plot-readout for="estimator">
+      <template>
+        After <strong>{{points.length}}</strong> points, {{insideCount}} landed inside the circle,
+        so <span class="pi">π</span> ≈ <strong>{{pi}}</strong>
+      </template>
+    </plot-readout>
     <estimator-controls for="estimator"></estimator-controls>
   </body>
 </html>

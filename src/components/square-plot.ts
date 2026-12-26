@@ -27,7 +27,8 @@ const MAX_ANIMATIONS = 100;
  *
  * Later stages extend this class and override its extension points.
  *
- * Dispatches a bubbling `points-change` event when points are added or cleared.
+ * @fires {Event} points-change - Points were added or cleared. See
+ * `GlobalEventHandlersEventMap` below for the event's shape.
  */
 export class SquarePlot extends HTMLElement {
   #points: Point[] = [];
@@ -57,6 +58,11 @@ export class SquarePlot extends HTMLElement {
     if (animation === this.#pointAnimation) return;
     this.#stopAnimations();
     this.#pointAnimation = animation;
+  }
+
+  /** The most recently plotted point. */
+  get lastPoint(): Point | undefined {
+    return this.#points.at(-1);
   }
 
   /** A one-line description of what has been plotted. */
@@ -236,5 +242,22 @@ export class SquarePlot extends HTMLElement {
     // Canvas y grows downward; flip it so (0, 0) is bottom-left.
     ctx.arc(point.x * size, (1 - point.y) * size, POINT_RADIUS, 0, 2 * Math.PI);
     ctx.fill();
+  }
+}
+
+declare global {
+  interface GlobalEventHandlersEventMap {
+    /**
+     * Fired by a chart after points are added or cleared, once per batch
+     * however many points it holds. Not fired if every point was rejected.
+     *
+     * A plain `Event` with no `detail`: read the new state from `event.target`,
+     * which is the chart (`points`, `summary`, and on later stages `insideCount`).
+     *
+     * - `bubbles`: true, so it can be heard on `document`
+     * - `composed`: false, so it does not leave an enclosing shadow root
+     * - `cancelable`: false
+     */
+    'points-change': Event;
   }
 }

@@ -9,6 +9,10 @@ export class CirclePlot extends SquarePlot {
     return this.#inside;
   }
 
+  get outsideCount(): number {
+    return this.points.length - this.#inside;
+  }
+
   protected override pointAdded(point: Point): void {
     if (isInInscribedCircle(point)) this.#inside++;
   }
