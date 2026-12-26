@@ -1,5 +1,39 @@
 :root {
   --plot-outline-width: 2px;
   --plot-outline-color: #00000060;
-  --plot-circle-color: #88888860;  
+  --plot-circle-color: #88888860;
+  
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body { 
+  max-width: 40rem; 
+  margin: 2rem auto; 
+  padding: 0 1rem; 
+  font-family: system-ui, sans-serif; 
+  line-height: 1.5; 
+}
+
+.pi { 
+  font-family: 'Times New Roman', 'Liberation Serif', serif; 
+  font-size: calc(1em + 2pt); 
+}
+
+.additional-info-trigger { 
+  padding: 0; 
+  border: 0; 
+  background: none; 
+  font: inherit; 
+  color: #2b8fd9; 
+  text-decoration: underline; 
+  cursor: pointer; 
+}
+
+#additional-info { 
+  max-width: 300px; 
+  padding: 0 1rem; 
+  border: 1px solid #00000030; 
+  border-radius: 8px; 
+  box-shadow: 0 4px 16px #00000030; 
 }

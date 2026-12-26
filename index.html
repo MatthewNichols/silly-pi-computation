@@ -4,10 +4,6 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Computing π with random numbers</title>
-    <style>
-      body { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; line-height: 1.5; }
-      .pi { font-family: 'Times New Roman', 'Liberation Serif', serif; font-size: calc(1em + 2pt); }
-    </style>
     <script type="module" src="/src/index.ts"></script>
     <script type="module">
       import { isInInscribedCircle, ripple } from '/src/index.ts';
@@ -37,7 +33,27 @@
     <point-controls for="circle"></point-controls>
 
     <h2>3. Feed in random numbers</h2>
-    <p>The circle covers <span class="pi">π</span>/4 of the square, so <span class="pi">π</span> is about four times the fraction of points inside.</p>
+    <p>
+      Now let's run a <a href="https://en.wikipedia.org/wiki/Monte_Carlo_method" target="_blank">Monte Carlo simulation</a>: 
+      feed in random points and see how many land inside the circle.
+      The ratio of the circle's area to the square's area is <span class="pi">π</span>/4
+      <button type="button" class="additional-info-trigger" popovertarget="additional-info">(why?)</button>,
+      and it's easy to compute whether a point is inside the circle. So we keep count of the points that land
+      inside and divide by the total number of points to estimate that ratio. That makes
+      <span class="pi">π</span> about four times the fraction of points inside. 
+    </p>
+    <p>
+      The input is non-deterministic,
+      so the estimate will vary over time, but in the long run it should converge towards the true value of 
+      <span class="pi">π</span>.
+    </p>
+    <div id="additional-info" popover>
+      <p>
+        The area of a circle is <span class="pi">π</span>r², and the area of a square is s².
+        Here the radius is r = 1/2 and the side is s = 1, so the ratio of the areas is
+        <span class="pi">π</span>(1/2)² / 1² = <span class="pi">π</span>/4.
+      </p>
+    </div>
     <pi-estimator id="estimator"></pi-estimator>
     <plot-readout for="estimator">
       <template>
