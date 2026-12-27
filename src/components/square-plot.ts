@@ -41,6 +41,7 @@ export class SquarePlot extends HTMLElement {
   #pointAnimation: PointAnimation | undefined;
   #animating: { point: Point; start: number }[] = [];
   #animationFrame: number | undefined;
+  #animationEnabled = true;
 
   get points(): readonly Point[] {
     return this.#points;
@@ -58,6 +59,16 @@ export class SquarePlot extends HTMLElement {
     if (animation === this.#pointAnimation) return;
     this.#stopAnimations();
     this.#pointAnimation = animation;
+  }
+
+  /** Turns animation off without losing `pointAnimation`. */
+  get animationEnabled(): boolean {
+    return this.#animationEnabled;
+  }
+
+  set animationEnabled(enabled: boolean) {
+    this.#animationEnabled = enabled;
+    if (!enabled) this.#stopAnimations();
   }
 
   /** The most recently plotted point. */
@@ -180,7 +191,7 @@ export class SquarePlot extends HTMLElement {
   }
 
   #animate(point: Point): void {
-    if (!this.#pointAnimation || !this.isConnected) return;
+    if (!this.#animationEnabled || !this.#pointAnimation || !this.isConnected) return;
     this.#animating.push({ point, start: performance.now() });
     if (this.#animating.length > MAX_ANIMATIONS) this.#animating.shift();
     this.#animationFrame ??= requestAnimationFrame(this.#animationTick);

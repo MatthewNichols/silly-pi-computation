@@ -4,6 +4,8 @@ import { SquarePlot } from './square-plot.ts';
 
 /** Controls for plotting by hand on a `<square-plot>` or `<circle-plot>`. */
 export class PointControls extends ChartControls<SquarePlot> {
+  #animate = document.createElement('input');
+
   protected override isChart(element: Element): element is SquarePlot {
     return element instanceof SquarePlot;
   }
@@ -21,7 +23,23 @@ export class PointControls extends ChartControls<SquarePlot> {
       form,
       createButton('Random point', () => this.chart?.plotRandom()),
       createButton('Clear', () => this.chart?.clear()),
+      this.#createAnimateCheckbox(),
     ];
+  }
+
+  protected override chartChanged(): void {
+    this.#animate.checked = this.chart?.animationEnabled ?? true;
+  }
+
+  #createAnimateCheckbox(): HTMLLabelElement {
+    this.#animate.type = 'checkbox';
+    this.#animate.addEventListener('change', () => {
+      const chart = this.chart;
+      if (chart) chart.animationEnabled = this.#animate.checked;
+    });
+    const label = document.createElement('label');
+    label.append(this.#animate, ' Animate');
+    return label;
   }
 
   #coordinateInput(name: string) {
