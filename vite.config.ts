@@ -1,12 +1,9 @@
 import { defineConfig } from 'vite';
 
-// Builds a single script that a blog post can include with <script type="module">.
-export default defineConfig({
-  build: {
-    lib: {
-      entry: 'src/index.ts',
-      formats: ['es'],
-      fileName: 'pi-components',
-    },
-  },
-});
+export default defineConfig(({ mode }) =>
+  mode === 'site'
+    ? // The demo page, for static hosting.
+      { build: { outDir: 'dist-site' } }
+    : // A single script that a blog post can include with <script type="module">.
+      { build: { lib: { entry: 'src/index.ts', formats: ['es'], fileName: 'pi-components' } } },
+);

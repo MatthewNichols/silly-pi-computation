@@ -94,6 +94,11 @@ npm test
 npm run build   # writes dist/pi-components.js
 ```
 
+To host the demo page as a Cloudflare Worker, run `npm run deploy`. It builds the page into
+`dist-site/` and uploads it as configured in [wrangler.jsonc](wrangler.jsonc). For deploys from git
+in the Cloudflare dashboard, set the build command to `npm run build:site` and the deploy command to
+`npx wrangler deploy`.
+
 To embed in a blog post, include the built script and use the elements:
 
 ```html

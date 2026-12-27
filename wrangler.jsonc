@@ -1,0 +1,8 @@
+// Hosts the demo page as a Cloudflare Worker made of static files only.
+{
+  "name": "silly-pi-computation",
+  "compatibility_date": "2026-12-27",
+  "assets": {
+    "directory": "./dist-site"
+  }
+}
