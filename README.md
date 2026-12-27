@@ -1,9 +1,12 @@
 # silly-pi-computation
-Just having some fun computing π with some graphical feedback
+Just having some fun computing π with some graphical feedback. I learned about
+the [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method) of calculating π from a podcast (reference below) and it seemed like a fun exercise. Also
+was a deeper dive into raw (no framework) web components than I have done before. 
+I probably went a bit overboard for a throwasway project; just a bit of recreational obsession.
 
 ## The stages
 
-Each component extends the one before it, so a post can introduce them one at a time.
+Each component extends the one before it.
 
 | Element | Adds |
 | --- | --- |
@@ -17,6 +20,9 @@ read `points`, `insideCount` or `summary`.
 
 To change what a readout says, give it a `<template>`. `{{name}}` in its text is replaced with that
 property of the chart. Placeholders in attributes are not replaced.
+
+A lot of this is written by an agent, Claude in this case, as it makes it much faster to explore ideas, and that
+is how I roll in the last few years, but the creative & technical direction is my own. 
 
 ```html
 <plot-readout for="estimator">
@@ -55,6 +61,9 @@ included, or supply your own function (see [point-animation.ts](src/animations/p
 import { ripple } from './pi-components.js';
 document.querySelector('#square').pointAnimation = ripple({ color: 'teal' });
 ```
+
+`<point-controls>` has an "Animate" checkbox that turns this off and on. From code, set the chart's
+`animationEnabled` property.
 
 Coordinates run from (0, 0) at bottom-left to (1, 1) at top-right.
 
@@ -107,3 +116,11 @@ To embed in a blog post, include the built script and use the elements:
 <plot-readout for="square"></plot-readout>
 <point-controls for="square"></point-controls>
 ```
+
+
+## Acknowledgments / References
+- The cute little GitHub corner icon is from [GitHub Corner](https://tholman.com/github-corners/), which is licensed under the MIT license.
+- I learned about the inscribed circle method for estimating π from a bit on the excellent (really, you should check it out) [Hackaday Podcast](http://hackaday.libsyn.com/rss) 
+when they spoke of Julien Bayle creating a random number generator feeding off a Geiger counter. 
+Julien's random website is https://random.julienbayle.net/ and Hackaday's writeup is at https://hackaday.com/2026/12/17/random-bits-from-nuclear-decay-made-publicly-available/
+I didn't use any of the code from Julien's site, but it was the inspiration.

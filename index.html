@@ -17,17 +17,39 @@
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
+    <!-- Corner link from https://tholman.com/github-corners/ by Tim Holman (MIT license). -->
+    <a href="https://github.com/MatthewNichols/silly-pi-computation" target="_blank" class="github-corner" aria-label="View source on GitHub">
+      <svg width="80" height="80" viewBox="0 0 250 250" style="fill:#151513; color:#fff; position: absolute; top: 0; border: 0; right: 0;" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"/><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"/><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"/></svg>
+    </a>
+    
     <!-- Placeholder prose: this page previews the components as they would sit in a post. -->
     <h1>Computing <span class="pi">π</span> with random numbers</h1>
+    <p>
+      Just having some fun computing <span class="pi">π</span> with some graphical feedback. I learned about
+      the [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method) of calculating <span class="pi">π</span>
+      from a podcast (reference below) and it seemed like a fun exercise. Also
+      was a deeper dive into raw (no framework) web components than I have done before. 
+      I probably went a bit overboard for a throwasway project; just a bit of recreational obsession.
+    </p>
 
+    <p>
+      So I approached the visualizations as a series of progressively more complex
+       components that build on each other.
+    </p>
     <h2>1. A square</h2>
-    <p>Here is a square one unit on a side. Click it, or type coordinates, to plot points.</p>
+    <p>
+      Here is a square one unit on a side. Click it, or type coordinates, to plot points.
+      I added an optional animation, and the animations can be customized.
+    </p>
     <square-plot id="square"></square-plot>
     <plot-readout for="square"></plot-readout>
     <point-controls for="square"></point-controls>
 
     <h2>2. A circle inside it</h2>
-    <p>Now inscribe a circle. Each point lands either inside it or outside it.</p>
+    <p>
+      Now inscribe a circle. Each point lands either inside it or outside it. The animation
+      takes notice of whether the point is inside or outside and colors it accordingly.
+    </p>
     <circle-plot id="circle"></circle-plot>
     <plot-readout for="circle"></plot-readout>
     <point-controls for="circle"></point-controls>
@@ -43,8 +65,8 @@
       <span class="pi">π</span> about four times the fraction of points inside. 
     </p>
     <p>
-      The input is non-deterministic,
-      so the estimate will vary over time, but in the long run it should converge towards the true value of 
+      The input is non-deterministic, so the estimate will vary over time, 
+      but in the long run it should converge towards the true value of 
       <span class="pi">π</span>.
     </p>
     <div id="additional-info" popover>
@@ -63,6 +85,41 @@
     </plot-readout>
     <pi-graph for="estimator"></pi-graph>
     <estimator-controls for="estimator"></estimator-controls>
-    <source-picker for="estimator"></source-picker>
+    <details class="source-details">
+      <summary>Use a different point source</summary>
+      <p>
+        The default point source is the standard pseudo-random number generator from the browser,
+        but I got a thinking about silly ways to generate random numbers and to start with,
+        I did an experiment having my computer watch me roll two D20 dice. The code is at 
+        <a href="https://github.com/MatthewNichols/dicelog" target="_blank">the dicelog repo</a> and 
+        there is even an initial csv file of dice rolls in the repo. The level of randomness you can get
+        from 2 D20 dice is not enough to get a good estimate of <span class="pi">π</span>, but it was fun to try. 
+        And one could read in entirely different sources of random numbers via CSV so it is an nice general adapter. 
+      </p>
+      <source-picker for="estimator"></source-picker>
+    </details>
+    <footer class="acknowledgments">
+      <h2>Acknowledgments / References</h2>
+      <ul>
+        <li>
+          The cute little GitHub corner icon is from
+          <a href="https://tholman.com/github-corners/" target="_blank">GitHub Corner</a>,
+          which is licensed under the MIT license.
+        </li>
+        <li>
+          I learned about the inscribed circle method for estimating <span class="pi">π</span> from a bit on
+          the excellent (really, you should check it out)
+          <a href="http://hackaday.libsyn.com/rss" target="_blank">Hackaday Podcast</a>
+          when they spoke of Julien Bayle creating a random number generator feeding off a Geiger counter.
+          Here are <a href="https://random.julienbayle.net/" target="_blank">Julien's random website</a> and
+          <a 
+            href="https://hackaday.com/2026/12/17/random-bits-from-nuclear-decay-made-publicly-available/" 
+            target="_blank">
+            Hackaday's writeup
+          </a>.
+          I didn't use any of the code from Julien's site, but it was the inspiration.
+        </li>
+      </ul>
+    </footer>
   </body>
 </html>
