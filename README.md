@@ -4,6 +4,11 @@ the [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method) of ca
 was a deeper dive into raw (no framework) web components than I have done before. 
 I probably went a bit overboard for a throwasway project; just a bit of recreational obsession.
 
+A lot of this is written by an agent, Claude in this case, as it makes it much faster to explore ideas, and that
+is how I roll in the last few years, but the creative & technical direction is my own. 
+
+There is a demo page at [silly-pi-computation.matthew-nichols.com](https://silly-pi-computation.matthew-nichols.com/).
+
 ## The stages
 
 Each component extends the one before it.
@@ -20,9 +25,6 @@ read `points`, `insideCount` or `summary`.
 
 To change what a readout says, give it a `<template>`. `{{name}}` in its text is replaced with that
 property of the chart. Placeholders in attributes are not replaced.
-
-A lot of this is written by an agent, Claude in this case, as it makes it much faster to explore ideas, and that
-is how I roll in the last few years, but the creative & technical direction is my own. 
 
 ```html
 <plot-readout for="estimator">
