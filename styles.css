@@ -66,20 +66,20 @@ estimator-controls {
   font: inherit;
   font-size: 0.9rem;
   cursor: pointer;
-}
 
-:is(point-controls, estimator-controls) button:hover {
-  background: #e9ebef;
-  border-color: #00000050;
-}
+  &:hover {
+    background: #e9ebef;
+    border-color: #00000050;
+  }
 
-:is(point-controls, estimator-controls) button:active {
-  background: #dde0e6;
-}
+  &:active {
+    background: #dde0e6;
+  }
 
-:is(point-controls, estimator-controls) button:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
+  &:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
 }
 
 :is(point-controls, source-picker) :is(input[type='number'], select) {
@@ -88,15 +88,15 @@ estimator-controls {
   border-radius: 6px;
   font: inherit;
   font-size: 0.9rem;
-}
 
-:is(point-controls, source-picker) :is(input[type='number'], select):hover {
-  border-color: #00000050;
-}
+  &:hover {
+    border-color: #00000050;
+  }
 
-:is(point-controls, source-picker) :is(input[type='number'], select):focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
+  &:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
 }
 
 /* Sliders, radio buttons and checkboxes, matched to the focus rings. */
@@ -105,24 +105,33 @@ input:is([type='range'], [type='radio'], [type='checkbox']) {
   cursor: pointer;
 }
 
-source-picker fieldset {
-  border: 1px solid #00000030;
-  border-radius: 8px;
-  font-size: 0.9rem;
-}
+source-picker {
+  fieldset {
+    border: 1px solid #00000030;
+    border-radius: 8px;
+    font-size: 0.9rem;
+  }
 
-source-picker input::file-selector-button {
-  margin-right: 0.5rem;
-  padding: 0.35rem 0.6rem;
-  border: 1px solid #00000030;
-  border-radius: 6px;
-  background: #f6f7f9;
-  font: inherit;
-  cursor: pointer;
+  input::file-selector-button {
+    margin-right: 0.5rem;
+    padding: 0.35rem 0.6rem;
+    border: 1px solid #00000030;
+    border-radius: 6px;
+    background: #f6f7f9;
+    font: inherit;
+    cursor: pointer;
+  }
 }
 
 /* The octocat in the GitHub corner link waves on hover, or once on small screens. */
-.github-corner:hover .octo-arm { animation: octocat-wave 560ms ease-in-out; }
+.github-corner {
+  &:hover .octo-arm { animation: octocat-wave 560ms ease-in-out; }
+
+  @media (max-width: 500px) {
+    &:hover .octo-arm { animation: none; }
+    .octo-arm { animation: octocat-wave 560ms ease-in-out; }
+  }
+}
 
 @keyframes octocat-wave {
   0%, 100% { transform: rotate(0); }
@@ -130,27 +139,22 @@ source-picker input::file-selector-button {
   40%, 80% { transform: rotate(10deg); }
 }
 
-@media (max-width: 500px) {
-  .github-corner:hover .octo-arm { animation: none; }
-  .github-corner .octo-arm { animation: octocat-wave 560ms ease-in-out; }
-}
-
 .acknowledgments {
   margin-top: 3rem;
   border-top: 1px solid #00000030;
   font-size: 0.9rem;
   overflow-wrap: anywhere;
-}
 
-.acknowledgments h2 {
-  font-size: 1.1rem;
+  h2 {
+    font-size: 1.1rem;
+  }
 }
 
 .source-details {
   margin-top: 1.5rem;
-}
 
-.source-details summary {
-  margin-bottom: 0.5rem;
-  cursor: pointer;
+  summary {
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+  }
 }
