@@ -38,6 +38,17 @@ body {
   box-shadow: 0 4px 16px #00000030; 
 }
 
+/* Pale tints, so the points stay easy to see. The canvases are transparent, so these show through. */
+square-plot { background: #eff6ff; }
+circle-plot { background: #f5f3ff; }
+pi-estimator { background: #ecfdf5; }
+pi-graph {
+  /* The padding keeps the graph's margins and slider inside the color. */
+  padding: 0.5rem 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: #fffbeb;
+}
+
 estimator-controls {
   display: flex;
   gap: 0.5rem;
